@@ -1,7 +1,9 @@
 # Sovereign Decision Protocol (SDP)
 
-**Version:** 0.1
-**Status:** Draft
+**Version:** 0.1 (June 2026)
+**Status:** Superseded by the RFC series
+
+> This is the original consolidated draft. The current working text is the RFC series in [`rfcs/`](../rfcs/README.md), where each document carries its own version. Where this document and an RFC differ, the RFC governs.
 **Maintained by:** Paul Tucci
 **License:** Apache 2.0
 

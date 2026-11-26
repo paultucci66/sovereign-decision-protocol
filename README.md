@@ -28,15 +28,41 @@ Products implement the protocol.
 
 Organizations own their decisions.
 
+## Try It in 60 Seconds
+
+The reference prototype runs on Python 3 with no dependencies and no API key:
+
+```bash
+git clone https://github.com/paultucci66/sovereign-decision-protocol.git
+cd sovereign-decision-protocol/reference-prototype
+python3 demo.py
+```
+
+The demo issues an Authority Record to a contract-review agent. The agent checks authority before acting: `review` is permitted and `execute/sign` is denied. An unauthorized attempt is recorded as such, and the hash-chained ledger is verified as tamper-evident:
+
+```text
+2) Agent checks authority BEFORE acting  (the control point)
+   review:contracts/NDA-2026   -> True  (within granted scope)
+   execute:contracts/NDA-2026  -> False  (no grant covers this action)
+...
+5) Verify the tamper-evident chain
+   {'ok': True, 'events': 7}
+```
+
+The prototype is SDP-0008 **Level 0 (Structural)**. It makes over-reach visible and attributable; it does not prevent it. The [prototype README](reference-prototype/README.md) explains the MCP server and AI query, which need `pip install -r requirements.txt`. [LIMITATIONS.md](LIMITATIONS.md) explains what SDP does not protect against.
+
 ## Start Here
 
 - [Vision](VISION.md) — why SDP exists and what problem it addresses
 - [Principles](PRINCIPLES.md) — the design axioms behind the protocol
+- [Limitations](LIMITATIONS.md) — what SDP does not protect against (authority is not alignment)
 - [Contributing](CONTRIBUTING.md) — how to challenge, improve, or extend SDP
 - [SDP-0001](rfcs/SDP-0001.md) — overview, scope, definitions, and boundaries
 - [RFC index](rfcs/README.md) — current and planned protocol documents
 - [Architecture](docs/architecture.md) — SDP, DCP, applications, and boundaries
 - [Classification](docs/classification.md) — public, private, shared, restricted, and compartmented patterns
+- [Schemas](schemas/) — JSON Schema definitions for the core objects
+- [Reference prototype](reference-prototype/README.md) — MCP server, hash-chained ledger, and runnable demo
 
 ## Why SDP Exists
 
@@ -130,16 +156,29 @@ Kinsana is not the protocol.
 
 ## Repository Structure
 
-- `rfcs/` — RFC-style protocol documents
+- `rfcs/` — RFC-style protocol documents (the current working text)
+- `spec/` — the original consolidated v0.1 draft (June 2026), superseded by the RFC series
 - `docs/` — architecture, design principles, classification, and explanatory material
 - `schemas/` — JSON Schema definitions for core objects
-- `examples/` — sample Decision Objects and decision flows
+- `reference-prototype/` — Python reference prototype (SDP-0008 Level 0)
+- `examples/` — sample Decision Objects and decision flows (planned; not yet populated)
 - `articles/` — public-facing articles and drafts
 - `research/` — supporting papers and background research
 
 ## Status
 
-Draft v0.1.
+SDP is a draft standard. Each RFC carries its own version; there is no single repository version. See the [RFC index](rfcs/README.md) for details.
+
+| Document | Status | Version |
+|----------|--------|---------|
+| [SDP-0003 Authority Model](rfcs/SDP-0003-Authority-Model.md) | Draft (normative) | 0.2 |
+| [SDP-0008 Conformance](rfcs/SDP-0008-Conformance.md) | Draft (normative) | 0.2 |
+| [SDP-0009 Authority Evaluation Interface](rfcs/SDP-0009-Authority-Evaluation-Interface.md) | Draft (normative; AuthZEN 1.0 profile) | 0.1 |
+| [SDP-0001 Overview](rfcs/SDP-0001.md) | Draft | 0.1 |
+| SDP-0002, 0004–0007 | Draft Skeleton (scope and open questions only) | 0.1 |
+| [Reference prototype](reference-prototype/README.md) | Working demo | Level 0 (Structural) |
+
+Pending: field specification for the Decision Object (SDP-0002), cryptographic integrity profile (SDP-0007), schemas and test vectors for SDP-0009, conformance test vectors (SDP-0008), worked examples, and a Level 2 enforcing (proxy-position) implementation.
 
 This repository is intended to evolve as an open standards effort.
 
