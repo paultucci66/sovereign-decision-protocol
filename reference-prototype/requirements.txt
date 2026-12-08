@@ -1,4 +1,4 @@
-mcp>=1.0.0
+mcp>=1.0.0,<2
 anthropic>=0.40.0
 dilithium-py>=1.5
 cryptography>=42
