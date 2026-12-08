@@ -49,7 +49,7 @@ The demo issues an Authority Record to a contract-review agent. The agent checks
    {'ok': True, 'events': 7}
 ```
 
-To see the SDP-0007 integrity profile (post-quantum signatures, a witnessed Merkle decision log, and the attacks it defeats), run `pip install dilithium-py cryptography` and then `python3 demo_integrity.py` in the same folder.
+To see the SDP-0007 integrity profile (post-quantum signatures, a witnessed Merkle decision log, and the attacks it defeats), run `pip install dilithium-py cryptography` and then `python3 demo_integrity.py` in the same folder. `python3 demo_attested.py` shows the same protection in the live ledger the MCP server uses, including the case where the database owner rewrites history.
 
 The prototype is SDP-0008 **Level 0 (Structural)**. It makes over-reach visible and attributable; it does not prevent it. The [prototype README](reference-prototype/README.md) explains the MCP server and AI query, which need `pip install -r requirements.txt`. [LIMITATIONS.md](LIMITATIONS.md) explains what SDP does not protect against.
 

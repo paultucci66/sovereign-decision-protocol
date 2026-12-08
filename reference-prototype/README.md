@@ -10,6 +10,14 @@
 > fails closed). That is Level 2 and is future work. Read the control-loop section
 > below with that distinction in mind: this makes over-reach **visible and
 > attributable**, not **prevented**.
+>
+> **Integrity: SDP-0007 mechanics in place.** With `dilithium-py` and
+> `cryptography` installed, the MCP server signs every event with post-quantum
+> suites, logs it in a Merkle decision log, and has a witness cosign checkpoints.
+> That is not yet a Level 1 claim: Level 1 also needs typed Class A grant
+> constraints (SDP-0003 §4; the server still uses action patterns), signer keys
+> held outside the server, and a witness run by an independent party (the
+> default one is co-located).
 
 A capture mechanism for the Decision Object. The schema was already defined; this
 is the thing that **writes instances into it from live agent activity** and lets
@@ -130,7 +138,60 @@ python -m sdp.server                     # stdio transport
 ```
 
 Tools exposed: `grant_authority`, `check_authority`, `record_decision`,
-`revoke_authority`, `get_authority_record`, `list_ledger`, `verify_chain`.
+`revoke_authority`, `get_authority_record`, `list_ledger`, `verify_chain`,
+and, with SDP-0007 integrity on, `publish_checkpoint`, `get_proof_bundle`,
+`get_public_keys`, `verify_integrity`.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SDP_LEDGER_DB` | `sdp_ledger.db` | ledger file |
+| `SDP_INTEGRITY` | on | `0` turns SDP-0007 off; it also turns itself off, with a message, if the crypto packages are missing |
+| `SDP_WITNESS_DB` | `sdp_witness.db` | local witness state; empty for no witness |
+
+### SDP-0007 in the live ledger
+
+```bash
+python demo_attested.py
+python verify_bundle.py out/bundle_review.json out/keys.json
+```
+
+`demo_attested.py` runs the `demo.py` scenario through the same ledger the MCP
+server uses, with integrity on. Every event (grant, check, decision) is signed
+with hybrid ML-DSA-65 + Ed25519 suites (the recorder always, the principal on
+grants and revocations, the agent on decisions) and appended to a Merkle
+decision log. A checkpoint is published and cosigned by the witness. The
+auditor exports a proof bundle for the agent's over-reach and verifies it
+offline with `verify_bundle.py`, using nothing but the bundle and the public
+keys.
+
+Then three escalating attempts to change the record:
+
+| Attack | `verify_chain` (hash chain) | `verify_integrity` (SDP-0007) |
+|---|---|---|
+| A. insider edits one row | caught | caught |
+| B. owner edits the row and recomputes every chain hash | **fooled** | caught: content no longer matches the signed digest |
+| C. owner also re-signs with the keys it holds, rebuilds the Merkle log, and publishes a new checkpoint | **fooled** | caught: the witness refuses the split view, and the auditor's earlier bundle still proves the original |
+
+Attack C is the case that matters in litigation, where the record-holder is
+the party accused of altering the record. It is why SDP-0007 requires anchors
+outside the record-holder's control.
+
+`get_proof_bundle` never includes the keys to trust. A verifier who took keys
+from the bundle would believe a forger, so `verify_bundle.py` takes them as a
+separate file, which in a real audit comes from somewhere other than the party
+being audited.
+
+Prototype limits:
+
+- **Custodial keys.** The server generates and stores principals' and agents'
+  secret keys in its own database, and it cannot authenticate MCP callers, so
+  an agent "signature" means "the server recorded this as the agent's act."
+  Attack C gets as far as the witness for exactly this reason. Production keeps
+  principal keys with the principal or in an HSM and binds signers through
+  SDP-0004 identity.
+- **Co-located witness.** The default witness is in the same process with its
+  own file. Its value comes from being run by someone else.
+- **Demo-grade ML-DSA** (pure Python, not constant-time), as above.
 
 ### Grounded AI query
 
@@ -151,10 +212,13 @@ attribution, not enforcement — say so if asked.)
 ## Production note
 
 Storage is SQLite for the prototype. The `Ledger` surface is intentionally small;
-swapping to Postgres / Neon is a single-file change. Two things stand between this
-and a conformant enforcing deployment. The first is third-party verifiability:
-the SDP-0007 modules (`integrity.py`, `merkle.py`, `decision_log.py`) now provide
-post-quantum signatures, a witnessed Merkle log, and inclusion proofs, but the
-MCP server's SQLite ledger does not use them yet; wiring them in is the next step.
-The second is moving the check into the execution path via the proxy position so
-`deny` fails closed (toward SDP-0008 Level 2).
+swapping to Postgres / Neon is a single-file change. Third-party verifiability is
+now in the ledger (SDP-0007, above). What remains between this and a conformant
+deployment:
+
+1. **Level 1:** typed Class A grant constraints validated against
+   `constraint.schema.json` (SDP-0003 §4), signer keys held outside the server
+   (SDP-0004), and a witness operated by an independent party.
+2. **Level 2:** the check moved into the execution path via the proxy position,
+   so `deny` fails closed, with signed `permit` responses (SDP-0008 §3,
+   SDP-0007 §13).
