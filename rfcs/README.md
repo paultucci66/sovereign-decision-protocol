@@ -8,11 +8,11 @@ This directory contains RFC-style documents for the Sovereign Decision Protocol.
 |-----|-------|--------|---------|-------|
 | [SDP-0001](SDP-0001.md) | Sovereign Decision Protocol Overview | Draft | 0.1 | Scope, definitions, design axioms, Five Proofs, layered architecture |
 | [SDP-0002](SDP-0002-Decision-Object.md) | Decision Object Specification | Draft Skeleton | 0.1 | Field specification pending; includes informative Annex A (effects-based decision type taxonomy) |
-| [SDP-0003](SDP-0003-Authority-Model.md) | Authority Model | Draft | 0.2 | Normative. Authority Record, Class A/B/C constraint model, registry-facing scope rule, code-system pinning, delegation. Constraint model stable for implementation; verification metadata awaits SDP-0007 |
+| [SDP-0003](SDP-0003-Authority-Model.md) | Authority Model | Draft | 0.2 | Normative. Authority Record, Class A/B/C constraint model, registry-facing scope rule, code-system pinning, delegation. Constraint model stable for implementation; verification metadata profile now specified in SDP-0007 |
 | [SDP-0004](SDP-0004-Identity-Bindings.md) | Identity Bindings | Draft Skeleton | 0.1 | |
 | [SDP-0005](SDP-0005-Policy-References.md) | Policy References | Draft Skeleton | 0.1 | |
 | [SDP-0006](SDP-0006-Exchange-Format.md) | Exchange Format | Draft Skeleton | 0.1 | |
-| [SDP-0007](SDP-0007-Cryptographic-Integrity.md) | Cryptographic Integrity | Draft Skeleton | 0.1 | Will specify the attestation, status, and log-inclusion profile referenced by SDP-0003 §6 |
+| [SDP-0007](SDP-0007-Cryptographic-Integrity.md) | Cryptographic Integrity | Draft | 0.2 | Normative. JCS digests and salted references; post-quantum signatures required (ML-DSA / SLH-DSA, hybrid permitted, downgrade-resistant suites); Merkle decision log, not blockchain; external anchoring and witnesses; evidence renewal for algorithm agility; attestation/log-inclusion profile for SDP-0003 §6; response signing for SDP-0009. Registry, schema, and test vectors pending |
 | [SDP-0008](SDP-0008-Conformance.md) | Conformance Requirements | Draft | 0.2 | Normative. Level 0 Structural, Level 1 Verifiable-Scope, Level 2 Enforcing-Deployment (proxy position, fail closed). Levels stable; test-vector artifacts pending |
 | [SDP-0009](SDP-0009-Authority-Evaluation-Interface.md) | Authority Evaluation Interface | Draft | 0.1 | Normative. Enforcement-point-to-evaluator call as an AuthZEN 1.0 profile: permit/deny/escalate/simulate verdicts, decision ID on every evaluation, authority snapshots, idempotency, fail closed, outcome report, decision envelopes. Schemas and test vectors pending |
 

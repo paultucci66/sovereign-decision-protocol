@@ -174,11 +174,12 @@ SDP is a draft standard. Each RFC carries its own version; there is no single re
 | [SDP-0003 Authority Model](rfcs/SDP-0003-Authority-Model.md) | Draft (normative) | 0.2 |
 | [SDP-0008 Conformance](rfcs/SDP-0008-Conformance.md) | Draft (normative) | 0.2 |
 | [SDP-0009 Authority Evaluation Interface](rfcs/SDP-0009-Authority-Evaluation-Interface.md) | Draft (normative; AuthZEN 1.0 profile) | 0.1 |
+| [SDP-0007 Cryptographic Integrity](rfcs/SDP-0007-Cryptographic-Integrity.md) | Draft (normative; post-quantum) | 0.2 |
 | [SDP-0001 Overview](rfcs/SDP-0001.md) | Draft | 0.1 |
-| SDP-0002, 0004–0007 | Draft Skeleton (scope and open questions only) | 0.1 |
+| SDP-0002, 0004–0006 | Draft Skeleton (scope and open questions only) | 0.1 |
 | [Reference prototype](reference-prototype/README.md) | Working demo | Level 0 (Structural) |
 
-Pending: field specification for the Decision Object (SDP-0002), cryptographic integrity profile (SDP-0007), schemas and test vectors for SDP-0009, conformance test vectors (SDP-0008), worked examples, and a Level 2 enforcing (proxy-position) implementation.
+Pending: field specification for the Decision Object (SDP-0002), the algorithm registry, integrity schema, and test vectors for SDP-0007, schemas and test vectors for SDP-0009, conformance test vectors (SDP-0008), worked examples, and a Level 2 enforcing (proxy-position) implementation.
 
 This repository is intended to evolve as an open standards effort.
 
