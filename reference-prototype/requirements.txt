@@ -1,2 +1,5 @@
 mcp>=1.0.0
 anthropic>=0.40.0
+dilithium-py>=1.5
+cryptography>=42
+jsonschema>=4.18

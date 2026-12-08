@@ -7,6 +7,7 @@
   "properties": {
     "outcome_id": { "type": "string" },
     "decision_id": { "type": "string" },
+    "decision_digest": { "$ref": "integrity.schema.json#/$defs/digest", "description": "Digest of the Decision Object this outcome reports on. Outcomes link to decisions by digest, forward only, and never alter the decision (SDP-0007 §7.2)." },
     "description": { "type": "string" },
     "metric": { "type": ["string", "null"] },
     "expected_value": { "type": ["string", "null"] },
@@ -17,6 +18,7 @@
       "enum": ["none", "minor", "moderate", "material", "critical", null]
     },
     "measured_at": { "type": "string", "format": "date-time" },
-    "measured_by": { "type": ["string", "null"] }
+    "measured_by": { "type": ["string", "null"] },
+    "integrity": { "$ref": "integrity.schema.json", "description": "Integrity metadata (SDP-0007 §11.1). Excluded from the record digest." }
   }
 }

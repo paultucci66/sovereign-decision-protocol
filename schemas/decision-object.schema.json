@@ -39,6 +39,7 @@
     "expires_at": { "type": ["string", "null"], "format": "date-time" },
     "supersedes": { "type": ["string", "null"] },
     "superseded_by": { "type": ["string", "null"] },
-    "learning_summary": { "type": ["string", "null"] }
+    "learning_summary": { "type": ["string", "null"] },
+    "integrity": { "$ref": "integrity.schema.json", "description": "Integrity metadata (SDP-0007 §11.1). Excluded from the record digest." }
   }
 }

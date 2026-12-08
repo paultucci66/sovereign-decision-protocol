@@ -22,13 +22,11 @@
     "granted_at": { "type": "string", "format": "date-time" },
     "expires_at": { "type": ["string", "null"], "format": "date-time" },
     "attestation": {
-      "type": ["object", "null"],
-      "description": "Signature(s) binding the grant to its issuer and, where applicable, the agent identity it authorizes. Cryptographic profile deferred to SDP-0007.",
-      "properties": {
-        "method": { "type": "string" },
-        "signatures": { "type": "array", "items": { "type": "object" } }
-      },
-      "additionalProperties": true
+      "description": "Signature suites binding the grant to its issuer and, where applicable, the agent identity it authorizes. Profile: SDP-0007 §11.2; must carry an approved post-quantum signature.",
+      "anyOf": [
+        { "$ref": "integrity.schema.json#/$defs/attestation" },
+        { "type": "null" }
+      ]
     },
     "status": {
       "type": ["object", "null"],
@@ -41,14 +39,11 @@
       "additionalProperties": true
     },
     "log_inclusion": {
-      "type": ["object", "null"],
-      "description": "Proof that this grant was recorded in a witnessing log before decisions made under it. A grant that is not logged is not valid. Profile deferred to SDP-0007.",
-      "properties": {
-        "log_id": { "type": "string" },
-        "inclusion_proof": { "type": "string" },
-        "recorded_at": { "type": "string", "format": "date-time" }
-      },
-      "additionalProperties": true
+      "description": "Proof that this grant was recorded in a witnessing log before decisions made under it. A grant that is not logged is not valid. Profile: SDP-0007 §7.4.",
+      "anyOf": [
+        { "$ref": "integrity.schema.json#/$defs/log_inclusion" },
+        { "type": "null" }
+      ]
     }
   }
 }

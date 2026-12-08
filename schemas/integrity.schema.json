@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/paultucci66/sovereign-decision-protocol/main/schemas/integrity.schema.json",
+  "title": "SDP Integrity Metadata",
+  "description": "The integrity member of a Decision Object or outcome report, and the shared definitions used by Authority Record attestation and log_inclusion. See SDP-0007. Algorithm identifiers and their status are listed in registries/algorithms.json; status is checked by verifiers, not by this schema.",
+  "type": "object",
+  "required": ["profile", "canonicalization", "digest_mode", "digest", "signatures"],
+  "properties": {
+    "profile": { "const": "SDP-0007/0.2" },
+    "canonicalization": { "const": "RFC8785" },
+    "digest_mode": {
+      "type": "string",
+      "enum": ["standard", "redactable"],
+      "description": "standard: digest over the RFC 8785 form of the record (SDP-0007 §4). redactable: digest over the sorted list of salted per-member commitments (SDP-0007 §10)."
+    },
+    "digest": { "$ref": "#/$defs/digest" },
+    "signatures": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One signature suite per signing principal (SDP-0007 §6.5).",
+      "items": { "$ref": "#/$defs/signature_suite" }
+    },
+    "log_inclusion": { "$ref": "#/$defs/log_inclusion" },
+    "anchors": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/anchor" }
+    },
+    "renewals": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/renewal" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "alg_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+      "description": "An identifier from registries/algorithms.json."
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+:[0-9a-f]+$",
+      "description": "<alg>:<lowercase hex>, e.g. sha-256:9c1e... (SDP-0007 §4.3)."
+    },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "base64url": { "type": "string", "pattern": "^[A-Za-z0-9_-]*$" },
+    "signature_entry": {
+      "type": "object",
+      "required": ["alg", "key_id", "signer", "signed_at", "value"],
+      "properties": {
+        "alg": { "$ref": "#/$defs/alg_id" },
+        "key_id": { "type": "string", "minLength": 1 },
+        "signer": { "type": "string", "minLength": 1 },
+        "signed_at": { "$ref": "#/$defs/timestamp" },
+        "value": { "$ref": "#/$defs/base64url" }
+      },
+      "additionalProperties": false
+    },
+    "signature_suite": {
+      "type": "object",
+      "description": "All signatures one signer attached. Every entry signs the same input, which binds the full suite list (SDP-0007 §6.3). A verifier MUST verify every entry and MUST require an approved post-quantum algorithm (SDP-0007 §6.2, §6.4).",
+      "required": ["suite", "entries"],
+      "properties": {
+        "suite": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/alg_id" }
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/signature_entry" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "checkpoint_ref": {
+      "type": "object",
+      "required": ["tree_size", "root", "timestamp"],
+      "properties": {
+        "tree_size": { "type": "integer", "minimum": 1 },
+        "root": { "$ref": "#/$defs/digest" },
+        "timestamp": { "$ref": "#/$defs/timestamp" }
+      },
+      "additionalProperties": false
+    },
+    "checkpoint": {
+      "type": "object",
+      "description": "A signed log checkpoint (SDP-0007 §7.3). The digest is taken over log_id, tree_size, root, and timestamp.",
+      "required": ["log_id", "tree_size", "root", "timestamp", "signatures"],
+      "properties": {
+        "log_id": { "type": "string" },
+        "tree_size": { "type": "integer", "minimum": 1 },
+        "root": { "$ref": "#/$defs/digest" },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "signatures": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/signature_suite" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "log_inclusion": {
+      "type": "object",
+      "description": "Proof that the record is in a decision log (SDP-0007 §7.4; SDP-0003 §6).",
+      "required": ["log_id", "leaf_index", "checkpoint", "inclusion_proof", "recorded_at"],
+      "properties": {
+        "log_id": { "type": "string" },
+        "leaf_index": { "type": "integer", "minimum": 0 },
+        "checkpoint": { "$ref": "#/$defs/checkpoint_ref" },
+        "inclusion_proof": {
+          "type": "array",
+          "description": "Audit path from leaf to root, RFC 9162 §2.1.3.",
+          "items": { "$ref": "#/$defs/digest" }
+        },
+        "recorded_at": { "$ref": "#/$defs/timestamp" }
+      },
+      "additionalProperties": false
+    },
+    "anchor": {
+      "type": "object",
+      "description": "External evidence that a checkpoint existed by a given time (SDP-0007 §8).",
+      "required": ["type", "checkpoint_root", "time", "evidence"],
+      "properties": {
+        "type": { "type": "string", "enum": ["rfc3161", "witness", "public-ledger", "counterparty"] },
+        "checkpoint_root": { "$ref": "#/$defs/digest" },
+        "time": { "$ref": "#/$defs/timestamp" },
+        "evidence": { "type": "string", "description": "Timestamp token, cosignature, or ledger proof, base64url-encoded." },
+        "witness_id": { "type": "string" },
+        "key_id": { "type": "string" },
+        "alg": { "$ref": "#/$defs/alg_id" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "witness" } } },
+          "then": { "required": ["witness_id", "key_id", "alg"] }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "renewal": {
+      "type": "object",
+      "description": "An evidence-renewal layer (SDP-0007 §9): a current-algorithm digest over prior evidence, committed to a newer signed and anchored checkpoint.",
+      "required": ["renewed_at", "covers_digest", "evidence_digest", "log_inclusion"],
+      "properties": {
+        "renewed_at": { "$ref": "#/$defs/timestamp" },
+        "covers_digest": { "$ref": "#/$defs/digest", "description": "The digest of the evidence layer being renewed." },
+        "evidence_digest": { "$ref": "#/$defs/digest", "description": "Digest, under a current approved hash, of the record digest, signature suites, inclusion proof, checkpoint, and anchors being renewed." },
+        "rehashed_content_digest": { "$ref": "#/$defs/digest", "description": "Present for hash-tree renewal (SDP-0007 §9.2)." },
+        "log_inclusion": { "$ref": "#/$defs/log_inclusion" },
+        "anchors": { "type": "array", "items": { "$ref": "#/$defs/anchor" } }
+      },
+      "additionalProperties": false
+    },
+    "attestation": {
+      "type": "object",
+      "description": "The SDP-0007 profile of an Authority Record's attestation member (SDP-0003 §6).",
+      "required": ["method", "digest", "signatures"],
+      "properties": {
+        "method": { "const": "SDP-0007/0.2" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "signatures": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/signature_suite" }
+        },
+        "anchors": { "type": "array", "items": { "$ref": "#/$defs/anchor" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}

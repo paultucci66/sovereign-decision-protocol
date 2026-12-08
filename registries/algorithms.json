@@ -1,0 +1,42 @@
+{
+  "registry": "SDP Algorithm Registry",
+  "defined_by": "SDP-0007 Cryptographic Integrity, Appendix A",
+  "profile": "SDP-0007/0.2",
+  "registry_version": "2026-12-08",
+  "status_values": {
+    "approved": "MAY be used for new records.",
+    "transitional": "MAY be used for new records only alongside an approved post-quantum signature in the same suite (SDP-0007 §6.2).",
+    "verify-only": "MUST NOT be used for new records. Existing evidence is accepted only through an evidence-renewal chain (SDP-0007 §9).",
+    "prohibited": "MUST NOT be used or accepted.",
+    "reserved": "Identifier reserved; MUST NOT be used until moved to another status by revision of SDP-0007."
+  },
+  "algorithms": [
+    { "id": "sha-256",  "use": "digest", "family": "SHA-2", "post_quantum": true, "status": "approved", "effective": "2026-12-08", "reference": "FIPS 180-4" },
+    { "id": "sha-384",  "use": "digest", "family": "SHA-2", "post_quantum": true, "status": "approved", "effective": "2026-12-08", "reference": "FIPS 180-4" },
+    { "id": "sha-512",  "use": "digest", "family": "SHA-2", "post_quantum": true, "status": "approved", "effective": "2026-12-08", "reference": "FIPS 180-4" },
+    { "id": "sha3-256", "use": "digest", "family": "SHA-3", "post_quantum": true, "status": "approved", "effective": "2026-12-08", "reference": "FIPS 202" },
+    { "id": "sha3-512", "use": "digest", "family": "SHA-3", "post_quantum": true, "status": "approved", "effective": "2026-12-08", "reference": "FIPS 202" },
+    { "id": "sha-1",    "use": "digest", "family": "SHA-1", "post_quantum": false, "status": "prohibited", "effective": "2026-12-08", "reference": "FIPS 180-4", "notes": "Practical collisions demonstrated." },
+    { "id": "md5",      "use": "digest", "family": "MD5",   "post_quantum": false, "status": "prohibited", "effective": "2026-12-08", "reference": "RFC 1321", "notes": "Practical collisions demonstrated." },
+
+    { "id": "ML-DSA-44", "use": "signature", "family": "ML-DSA", "post_quantum": true, "status": "approved", "effective": "2026-12-08", "reference": "FIPS 204" },
+    { "id": "ML-DSA-65", "use": "signature", "family": "ML-DSA", "post_quantum": true, "status": "approved", "effective": "2026-12-08", "reference": "FIPS 204", "recommended": "default post-quantum signature" },
+    { "id": "ML-DSA-87", "use": "signature", "family": "ML-DSA", "post_quantum": true, "status": "approved", "effective": "2026-12-08", "reference": "FIPS 204" },
+
+    { "id": "SLH-DSA-SHA2-128s",  "use": "signature", "family": "SLH-DSA", "post_quantum": true, "status": "approved", "effective": "2026-12-08", "reference": "FIPS 205", "recommended": "trust anchors, long-lived Authority Records, checkpoints" },
+    { "id": "SLH-DSA-SHAKE-128s", "use": "signature", "family": "SLH-DSA", "post_quantum": true, "status": "approved", "effective": "2026-12-08", "reference": "FIPS 205", "recommended": "trust anchors, long-lived Authority Records, checkpoints" },
+    { "id": "SLH-DSA-SHA2-192s",  "use": "signature", "family": "SLH-DSA", "post_quantum": true, "status": "approved", "effective": "2026-12-08", "reference": "FIPS 205" },
+    { "id": "SLH-DSA-SHAKE-192s", "use": "signature", "family": "SLH-DSA", "post_quantum": true, "status": "approved", "effective": "2026-12-08", "reference": "FIPS 205" },
+    { "id": "SLH-DSA-SHA2-256s",  "use": "signature", "family": "SLH-DSA", "post_quantum": true, "status": "approved", "effective": "2026-12-08", "reference": "FIPS 205" },
+    { "id": "SLH-DSA-SHAKE-256s", "use": "signature", "family": "SLH-DSA", "post_quantum": true, "status": "approved", "effective": "2026-12-08", "reference": "FIPS 205" },
+
+    { "id": "FN-DSA-512",  "use": "signature", "family": "FN-DSA", "post_quantum": true, "status": "reserved", "effective": "2026-12-08", "reference": "FIPS 206 (draft)", "notes": "Pending final FIPS 206." },
+    { "id": "FN-DSA-1024", "use": "signature", "family": "FN-DSA", "post_quantum": true, "status": "reserved", "effective": "2026-12-08", "reference": "FIPS 206 (draft)", "notes": "Pending final FIPS 206." },
+
+    { "id": "Ed25519", "use": "signature", "family": "EdDSA", "post_quantum": false, "status": "transitional", "effective": "2026-12-08", "reference": "RFC 8032", "notes": "Broken by a CRQC. Hybrid use only." },
+    { "id": "ES256",   "use": "signature", "family": "ECDSA", "post_quantum": false, "status": "transitional", "effective": "2026-12-08", "reference": "FIPS 186-5", "notes": "ECDSA P-256. Broken by a CRQC. Hybrid use only." },
+    { "id": "ES384",   "use": "signature", "family": "ECDSA", "post_quantum": false, "status": "transitional", "effective": "2026-12-08", "reference": "FIPS 186-5", "notes": "ECDSA P-384. Broken by a CRQC. Hybrid use only." },
+    { "id": "PS256",   "use": "signature", "family": "RSA-PSS", "post_quantum": false, "status": "transitional", "effective": "2026-12-08", "reference": "RFC 8017", "notes": "Modulus of at least 3072 bits. Broken by a CRQC. Hybrid use only." }
+  ],
+  "planned_transitions": []
+}
