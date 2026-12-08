@@ -40,6 +40,7 @@ EXCLUDED = {
     "decision": ("integrity",),
     "outcome": ("integrity",),
     "authority": ("attestation", "log_inclusion"),
+    "event": (),   # ledger events: the digest covers the whole event body
 }
 
 
@@ -206,6 +207,22 @@ class KeyPair:
             return ML_DSA_65.sign(self._secret, message)
         return self._secret.sign(message)
 
+    def secret_bytes(self) -> bytes:
+        """Raw secret key, for the prototype's custodial key store only."""
+        if self.alg == "ML-DSA-65":
+            return self._secret
+        return self._secret.private_bytes(serialization.Encoding.Raw,
+                                          serialization.PrivateFormat.Raw,
+                                          serialization.NoEncryption())
+
+    @classmethod
+    def from_bytes(cls, alg: str, key_id: str, public: bytes, secret: bytes) -> "KeyPair":
+        if alg == "ML-DSA-65":
+            return cls(alg, key_id, public, secret)
+        if alg == "Ed25519":
+            return cls(alg, key_id, public, Ed25519PrivateKey.from_private_bytes(secret))
+        raise ValueError(f"demo does not implement {alg}")
+
 
 def _verify_raw(alg: str, public: bytes, message: bytes, sig: bytes) -> bool:
     if alg == "ML-DSA-65":
@@ -235,6 +252,20 @@ class KeyDirectory:
 
     def get(self, key_id: str) -> Optional[tuple[str, bytes, str]]:
         return self._keys.get(key_id)
+
+    def add_public(self, principal: str, key_id: str, alg: str, public: bytes) -> None:
+        self._keys[key_id] = (alg, public, principal)
+
+    def export(self) -> list[dict]:
+        return [{"key_id": k, "alg": a, "principal": p, "public": b64u(pub)}
+                for k, (a, pub, p) in sorted(self._keys.items())]
+
+    @classmethod
+    def from_export(cls, entries: list[dict]) -> "KeyDirectory":
+        d = cls()
+        for e in entries:
+            d.add_public(e["principal"], e["key_id"], e["alg"], unb64u(e["public"]))
+        return d
 
 
 # --------------------------------------------------------------------------- #
