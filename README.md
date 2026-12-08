@@ -49,6 +49,8 @@ The demo issues an Authority Record to a contract-review agent. The agent checks
    {'ok': True, 'events': 7}
 ```
 
+To see the SDP-0007 integrity profile (post-quantum signatures, a witnessed Merkle decision log, and the attacks it defeats), run `pip install dilithium-py cryptography` and then `python3 demo_integrity.py` in the same folder.
+
 The prototype is SDP-0008 **Level 0 (Structural)**. It makes over-reach visible and attributable; it does not prevent it. The [prototype README](reference-prototype/README.md) explains the MCP server and AI query, which need `pip install -r requirements.txt`. [LIMITATIONS.md](LIMITATIONS.md) explains what SDP does not protect against.
 
 ## Start Here
@@ -62,7 +64,8 @@ The prototype is SDP-0008 **Level 0 (Structural)**. It makes over-reach visible 
 - [Architecture](docs/architecture.md) — SDP, DCP, applications, and boundaries
 - [Classification](docs/classification.md) — public, private, shared, restricted, and compartmented patterns
 - [Schemas](schemas/) — JSON Schema definitions for the core objects
-- [Reference prototype](reference-prototype/README.md) — MCP server, hash-chained ledger, and runnable demo
+- [Registries](registries/) — machine-readable algorithm registry (SDP-0007)
+- [Reference prototype](reference-prototype/README.md) — MCP server, hash-chained ledger, runnable demo, and post-quantum integrity demo (SDP-0007)
 
 ## Why SDP Exists
 
@@ -160,6 +163,7 @@ Kinsana is not the protocol.
 - `spec/` — the original consolidated v0.1 draft (June 2026), superseded by the RFC series
 - `docs/` — architecture, design principles, classification, and explanatory material
 - `schemas/` — JSON Schema definitions for core objects
+- `registries/` — machine-readable registries referenced by the RFCs
 - `reference-prototype/` — Python reference prototype (SDP-0008 Level 0)
 - `examples/` — sample Decision Objects and decision flows (planned; not yet populated)
 - `articles/` — public-facing articles and drafts
@@ -179,7 +183,7 @@ SDP is a draft standard. Each RFC carries its own version; there is no single re
 | SDP-0002, 0004–0006 | Draft Skeleton (scope and open questions only) | 0.1 |
 | [Reference prototype](reference-prototype/README.md) | Working demo | Level 0 (Structural) |
 
-Pending: field specification for the Decision Object (SDP-0002), the algorithm registry, integrity schema, and test vectors for SDP-0007, schemas and test vectors for SDP-0009, conformance test vectors (SDP-0008), worked examples, and a Level 2 enforcing (proxy-position) implementation.
+Pending: field specification for the Decision Object (SDP-0002), test vectors for SDP-0007, schemas and test vectors for SDP-0009, conformance test vectors (SDP-0008), worked examples, and a Level 2 enforcing (proxy-position) implementation.
 
 This repository is intended to evolve as an open standards effort.
 

@@ -82,6 +82,47 @@ verify the reviewer's work on the shared record before acting, and a cross-agent
 over-reach is denied and recorded. Every action stays attributable to its
 principal.
 
+### Post-quantum integrity (SDP-0007)
+
+```bash
+pip install dilithium-py cryptography    # jsonschema optional: also validates against schemas/
+python demo_integrity.py
+```
+
+`demo_integrity.py` exercises the SDP-0007 integrity profile end to end. Paul
+grants a procurement agent a $50,000 cap in one UNSPSC category; the agent
+approves a $48,000 order; the outcome is recorded. Every record is:
+
+- **signed with a hybrid suite** (ML-DSA-65, FIPS 204, plus Ed25519), with the
+  suite list bound into each signature so neither can be stripped;
+- **appended to a Merkle decision log** (RFC 9162) whose proofs use hashes only,
+  so they survive a quantum computer;
+- **anchored by an independent witness** that cosigns a checkpoint only after
+  verifying the log grew consistently.
+
+An auditor then verifies everything with public keys alone, and the demo runs
+four attacks, each caught: editing a logged decision; stripping the
+post-quantum signature; a "Q-day" forger holding Paul's broken classical key
+and backdating a $10M grant; and the log operator rewriting history (the
+witness refuses the split view). It ends with privacy: a redacted copy for a
+regulator that still verifies against the signed original, and crypto-shredding
+the customer's personal data without breaking the record.
+
+Algorithm status comes from `../registries/algorithms.json`, not from code.
+Records are written to `out/integrity_demo_records.json`.
+
+Modules: `sdp/integrity.py` (canonical digests, signature suites, salted and
+redactable commitments), `sdp/merkle.py` (RFC 9162 proofs), `sdp/decision_log.py`
+(log, checkpoints, witness).
+
+**Demo-grade cryptography.** `dilithium-py` is a pure-Python ML-DSA that is not
+constant-time. It shows the protocol correctly and must not protect real keys;
+production implementations use a validated library behind the same interface.
+SDP-0007 recommends SLH-DSA (FIPS 205) for long-lived grants and checkpoints;
+the demo uses ML-DSA-65 throughout because no maintained pure-Python SLH-DSA
+package is available. RFC 3161 and public-ledger anchors are not exercised
+here; only the witness anchor is.
+
 ### As an MCP server (point an agent at it)
 
 ```bash
@@ -111,7 +152,9 @@ attribution, not enforcement — say so if asked.)
 
 Storage is SQLite for the prototype. The `Ledger` surface is intentionally small;
 swapping to Postgres / Neon is a single-file change. Two things stand between this
-and a conformant enforcing deployment: add a per-event signature (principal's key)
-on top of the hash chain for third-party verifiability rather than just internal
-tamper-evidence (toward SDP-0007), and move the check into the execution path via
-the proxy position so `deny` fails closed (toward SDP-0008 Level 2).
+and a conformant enforcing deployment. The first is third-party verifiability:
+the SDP-0007 modules (`integrity.py`, `merkle.py`, `decision_log.py`) now provide
+post-quantum signatures, a witnessed Merkle log, and inclusion proofs, but the
+MCP server's SQLite ledger does not use them yet; wiring them in is the next step.
+The second is moving the check into the execution path via the proxy position so
+`deny` fails closed (toward SDP-0008 Level 2).
