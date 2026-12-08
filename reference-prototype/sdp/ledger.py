@@ -48,7 +48,12 @@ def _match(pattern: str, action: str) -> bool:
 
 
 class Ledger:
-    def __init__(self, path: str = "sdp_ledger.db"):
+    def __init__(self, path: str = "sdp_ledger.db", integrity: bool = False,
+                 witness_path: Optional[str] = None):
+        """integrity=True adds the SDP-0007 layer (sdp/attestation.py): signed
+        events, a Merkle decision log, and witnessed checkpoints. It needs
+        `pip install dilithium-py cryptography`; without it the ledger is the
+        zero-dependency hash chain."""
         self.db = sqlite3.connect(path)
         self.db.execute(
             """
@@ -66,6 +71,10 @@ class Ledger:
             """
         )
         self.db.commit()
+        self.integrity = None
+        if integrity:
+            from .attestation import IntegrityLayer
+            self.integrity = IntegrityLayer(self.db, witness_path=witness_path)
 
     # ------------------------------------------------------------------ #
     # core append (the only writer)
@@ -85,7 +94,7 @@ class Ledger:
             "payload": payload,
         }
         h = _hash(prev_hash, body)
-        self.db.execute(
+        cur = self.db.execute(
             "INSERT INTO events "
             "(id,type,ts,principal,agent,payload,prev_hash,hash) "
             "VALUES (?,?,?,?,?,?,?,?)",
@@ -93,7 +102,10 @@ class Ledger:
              _canonical(payload), prev_hash, h),
         )
         self.db.commit()
-        return {**body, "prev_hash": prev_hash, "hash": h}
+        evt = {**body, "seq": cur.lastrowid, "prev_hash": prev_hash, "hash": h}
+        if self.integrity:
+            evt["sdp_digest"] = self.integrity.on_append(cur.lastrowid, evt)
+        return evt
 
     # ------------------------------------------------------------------ #
     # WHO + MAY : issue / revoke an Authority Record (the title instrument)
@@ -242,3 +254,26 @@ class Ledger:
                 return {"ok": False, "broken_at_seq": e["seq"]}
             prev_hash = e["hash"]
         return {"ok": True, "events": self.count()}
+
+    # ------------------------------------------------------------------ #
+    # SDP-0007 : signed, logged, witnessed (only when integrity=True)
+    # ------------------------------------------------------------------ #
+    def _require_integrity(self):
+        if not self.integrity:
+            raise RuntimeError("SDP-0007 integrity layer is not enabled for this ledger")
+
+    def publish_checkpoint(self) -> dict:
+        self._require_integrity()
+        return self.integrity.publish_checkpoint()
+
+    def proof_bundle(self, seq: int) -> dict:
+        self._require_integrity()
+        return self.integrity.bundle(seq, {e["seq"]: e for e in self.events()})
+
+    def public_keys(self) -> dict:
+        self._require_integrity()
+        return self.integrity.public_keys()
+
+    def verify_integrity(self) -> dict:
+        self._require_integrity()
+        return self.integrity.verify_all(self.events())
