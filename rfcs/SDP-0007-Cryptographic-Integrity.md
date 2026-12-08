@@ -93,11 +93,12 @@ When content is erased by destroying its key or the content itself (crypto-shred
 ## 5. Algorithm Agility
 
 1. Every digest, signature, checkpoint, and anchor MUST carry an explicit algorithm identifier. Implementations MUST NOT infer an algorithm from key type, length, or context.
-2. Algorithm identifiers and their status are maintained in the registry in Appendix A. Each algorithm has exactly one status:
+2. Algorithm identifiers and their status are maintained in the registry in Appendix A, published in machine-readable form as `registries/algorithms.json`. Each algorithm has exactly one status:
    - **`approved`** — MAY be used for new records.
    - **`transitional`** — MAY be used for new records only alongside an `approved` post-quantum signature in the same suite (§6.2).
    - **`verify-only`** — MUST NOT be used for new records. Existing evidence using it is accepted only through an evidence-renewal chain (§9) showing it was anchored while the algorithm was `approved` or `transitional`.
    - **`prohibited`** — MUST NOT be used or accepted.
+   - **`reserved`** — identifier allocated for a pending standard; MUST NOT be used until a revision of this RFC assigns it another status.
 3. Moving an algorithm to a weaker status is a change to this RFC's registry and takes effect on a stated date. Implementations SHOULD monitor the registry, and record-holders MUST complete renewal (§9) of evidence that depends on an algorithm before that algorithm's `verify-only` date.
 
 ## 6. Signatures
@@ -267,7 +268,7 @@ For an Authority Record, the existing members defined in SDP-0003 §6 carry this
 - `log_inclusion` MUST carry the members defined in §7.4.
 - `status` resolution is defined in §12.
 
-A JSON Schema for the integrity member is to be published as `integrity.schema.json`, and `authority.schema.json` will reference it.
+The JSON Schema for the integrity member is `schemas/integrity.schema.json`. `authority.schema.json` references its `attestation` and `log_inclusion` definitions, and `decision-object.schema.json` and `outcome.schema.json` reference it for their `integrity` member.
 
 ## 12. Key Lifecycle and Status
 
@@ -337,7 +338,7 @@ The ledger-not-blockchain, public-anchor, counterparty-as-anchor, and payload-ou
 
 ## 20. Status
 
-Draft. Canonicalization, the post-quantum signature requirement, suite binding, the log-inclusion profile, and anchoring rules are open for review and implementation feedback. The machine-readable algorithm registry, `integrity.schema.json`, and test vectors are pending.
+Draft. Canonicalization, the post-quantum signature requirement, suite binding, the log-inclusion profile, and anchoring rules are open for review and implementation feedback. The machine-readable registry (`registries/algorithms.json`) and `schemas/integrity.schema.json` are published, and `reference-prototype/demo_integrity.py` exercises the profile end to end. Test vectors are pending.
 
 ## Appendix A. Algorithm Registry (Initial)
 
@@ -358,4 +359,4 @@ Draft. Canonicalization, the post-quantum signature requirement, suite binding, 
 | `ES256`, `ES384` (ECDSA P-256/P-384) | Signature (classical) | transitional | FIPS 186-5 |
 | `PS256` (RSA-PSS, modulus ≥ 3072) | Signature (classical) | transitional | RFC 8017 |
 
-Status changes to this registry are made by revision of this RFC with a stated effective date.
+Status changes to this registry are made by revision of this RFC with a stated effective date. The machine-readable form is `registries/algorithms.json`; where it and this table disagree, this table governs.
